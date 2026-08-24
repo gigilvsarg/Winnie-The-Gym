@@ -1,3 +1,8 @@
-from django.urls import path
+from rest_framework.routers import DefaultRouter
 
-urlpatterns = []
+from .views import PlanViewSet
+
+router = DefaultRouter()
+router.register('planes', PlanViewSet, basename='plan')
+
+urlpatterns = router.urls

@@ -1,3 +1,7 @@
 from django.urls import path
 
-urlpatterns = []
+from .views import CurrentUserView
+
+urlpatterns = [
+    path('me/', CurrentUserView.as_view(), name='current-user'),
+]
