@@ -111,13 +111,12 @@ REST_AUTH = {
 }
 
 ACCOUNT_EMAIL_VERIFICATION = 'none'
-ACCOUNT_AUTHENTICATION_METHOD = 'email'
-ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_LOGIN_METHODS = {'email'}
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
 ACCOUNT_UNIQUE_EMAIL = True
-ACCOUNT_USERNAME_REQUIRED = False
 
 MONGODB = {
-    'URI': config('MONGO_URI', default='mongodb://admin:admin@localhost:27017/'),
+    'URI': config('MONGO_URI', default='mongodb://localhost:27017/'),
     'DB_NAME': config('MONGO_DB_NAME', default='winnie_gym_logs'),
 }
 
