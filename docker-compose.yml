@@ -1,3 +1,8 @@
+x-healthcheck-defaults: &healthcheck-defaults
+  interval: 10s
+  timeout: 5s
+  retries: 5
+
 services:
   db:
     image: postgres:16-alpine
@@ -11,10 +16,8 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
+      <<: *healthcheck-defaults
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-postgres}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
   redis:
     image: redis:7-alpine
@@ -22,10 +25,8 @@ services:
     ports:
       - "6379:6379"
     healthcheck:
+      <<: *healthcheck-defaults
       test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
   mongo:
     image: mongo:7
@@ -39,10 +40,8 @@ services:
     volumes:
       - mongo_data:/data/db
     healthcheck:
+      <<: *healthcheck-defaults
       test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
   backend:
     build:
