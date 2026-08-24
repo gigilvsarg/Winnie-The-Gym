@@ -1,16 +1,8 @@
 from django.contrib import admin
 from django.urls import path, include
-from django.http import JsonResponse
 from django.conf import settings
 from django.conf.urls.static import static
-
-
-def health(request):
-    return JsonResponse({
-        "status": "ok",
-        "service": "winnie-the-gym-api",
-        "version": "0.1.0",
-    })
+from core.health import health
 
 
 urlpatterns = [

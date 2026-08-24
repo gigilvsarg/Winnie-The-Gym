@@ -2,12 +2,18 @@ import { useQuery } from '@tanstack/react-query'
 import api from '../services/api'
 
 function Test() {
-  const { data, isLoading, isError } = useQuery({
+  const { data, error, isLoading, isError } = useQuery({
     queryKey: ['health'],
     queryFn: () => api.get('/health/').then((res) => res.data),
     retry: 1,
     refetchInterval: 30000,
   })
+  const failedDependencies = Object.entries(error?.details?.dependencies || {})
+    .filter(([, dependency]) => dependency.status !== 'ok')
+    .map(([name]) => name)
+  const errorStatus = failedDependencies.length
+    ? `Degradado: ${failedDependencies.join(', ')}`
+    : error?.message || 'Sin conexión'
 
   return (
     <div className="min-h-screen flex flex-col items-center justify-center gap-8 bg-gray-50 p-4">
@@ -33,7 +39,7 @@ function Test() {
             {isError && (
               <>
                 <span className="w-2 h-2 rounded-full bg-red-500" />
-                <span className="text-red-600 text-sm font-medium">Sin conexión</span>
+                <span className="text-red-600 text-sm font-medium">{errorStatus}</span>
               </>
             )}
             {data && (
