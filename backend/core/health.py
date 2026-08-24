@@ -1,8 +1,10 @@
 import logging
 
+import redis
 from django.conf import settings
 from django.db import connections
 from django.http import JsonResponse
+from pymongo import MongoClient
 
 logger = logging.getLogger(__name__)
 
@@ -13,8 +15,6 @@ def _check_database():
 
 
 def _check_redis():
-    import redis
-
     redis_config = settings.CHANNEL_LAYERS['default']['CONFIG']['hosts'][0]
     if isinstance(redis_config, (tuple, list)):
         host, port = redis_config
@@ -34,8 +34,6 @@ def _check_redis():
 
 
 def _check_mongo():
-    from pymongo import MongoClient
-
     client = MongoClient(
         settings.MONGODB['URI'],
         serverSelectionTimeoutMS=2000,
