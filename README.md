@@ -245,6 +245,19 @@ npm run dev
 
 ---
 
+<h2 align='center'>🛠️ Backoffice del Administrador</h2>
+
+| Pantalla | Ruta frontend | API |
+|:---|:---|:---|
+| Gestión de Planes (CRUD de la oferta comercial) | `/admin/planes` | `GET/POST/PATCH/DELETE /api/planes/` |
+| Gestión de Actividades (clases, horarios y cupos) | `/admin/clases` | `GET/POST/PATCH/DELETE /api/clases/` |
+| Reportes y Auditoría (morosidad, facturación, asistencia) | `/admin/reportes` | `GET /api/reportes/?type=&export=` |
+
+- Login en `/login` (JWT vía `POST /api/auth/login/`); las rutas `/admin/*` sólo se abren para usuarios con rol `admin`.
+- Los reportes se generan en JSON y se exportan con `export=pdf` (reportlab) o `export=excel` (openpyxl).
+
+---
+
 <h2 align='center'>🧪 Tests</h2>
 
 **Backend** (pytest + pytest-django, corre con SQLite en memoria vía `core.settings.test`)

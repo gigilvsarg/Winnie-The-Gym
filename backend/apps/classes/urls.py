@@ -1,3 +1,8 @@
-from django.urls import path
+from rest_framework.routers import DefaultRouter
 
-urlpatterns = []
+from .views import GymClassViewSet
+
+router = DefaultRouter()
+router.register('clases', GymClassViewSet, basename='gymclass')
+
+urlpatterns = router.urls

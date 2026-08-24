@@ -1,3 +1,7 @@
 from django.urls import path
 
-urlpatterns = []
+from .views import ReportView
+
+urlpatterns = [
+    path('', ReportView.as_view(), name='reports'),
+]
