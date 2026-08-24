@@ -1,0 +1,11 @@
+[run]
+source = core,apps
+omit =
+    */migrations/*
+    */tests/*
+    */tests.py
+    manage.py
+    core/settings/test.py
+
+[report]
+show_missing = True

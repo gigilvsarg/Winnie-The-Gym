@@ -13,11 +13,15 @@ media/
 staticfiles/
 .pytest_cache/
 htmlcov/
+.coverage
+coverage.xml
 *.egg-info/
 
 # Node / React
 node_modules/
 dist/
+coverage/
+package-lock.json
 *.local
 
 # OS

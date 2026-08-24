@@ -245,6 +245,27 @@ npm run dev
 
 ---
 
+<h2 align='center'>🧪 Tests</h2>
+
+**Backend** (pytest + pytest-django, corre con SQLite en memoria vía `core.settings.test`)
+```bash
+cd backend
+pip install -r requirements/development.txt
+python -m pytest                      # incluye reporte de cobertura en consola
+python -m pytest --cov-report=html    # reporte navegable en htmlcov/
+```
+
+**Frontend** (Vitest + Testing Library sobre jsdom)
+```bash
+cd frontend
+npm install
+npm test                              # corre la suite una vez
+npm run test:watch                    # modo watch
+npm run test:coverage                 # reporte de cobertura (consola + coverage/)
+```
+
+<br>
+
 <h2 align='center'>🌿 Estrategia de Branching</h2>
 
 | Rama | Propósito |
