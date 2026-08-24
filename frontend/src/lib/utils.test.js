@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cn } from './utils'
+import { apiErrorMessage, cn } from './utils'
 
 describe('cn', () => {
   it('joins multiple class names', () => {
@@ -33,5 +33,41 @@ describe('cn', () => {
 
   it('returns an empty string with no arguments', () => {
     expect(cn()).toBe('')
+  })
+})
+
+describe('apiErrorMessage', () => {
+  const FALLBACK = 'No pudimos guardar los cambios.'
+
+  it('uses the DRF detail message', () => {
+    const error = { response: { data: { detail: ['El plan tiene suscripciones asociadas.'] } } }
+
+    expect(apiErrorMessage(error, FALLBACK)).toBe('El plan tiene suscripciones asociadas.')
+  })
+
+  it('uses the first field error when there is no detail', () => {
+    const error = { response: { data: { max_capacity: ['Ya hay 3 reservas.'] } } }
+
+    expect(apiErrorMessage(error, FALLBACK)).toBe('Ya hay 3 reservas.')
+  })
+
+  it('accepts a plain string value', () => {
+    const error = { response: { data: { detail: 'Sin permisos.' } } }
+
+    expect(apiErrorMessage(error, FALLBACK)).toBe('Sin permisos.')
+  })
+
+  it('accepts a string body', () => {
+    expect(apiErrorMessage({ response: { data: 'Bad Gateway' } }, FALLBACK)).toBe('Bad Gateway')
+  })
+
+  it('falls back for network errors, empty bodies and unusable values', () => {
+    expect(apiErrorMessage(new Error('Network Error'), FALLBACK)).toBe(FALLBACK)
+    expect(apiErrorMessage(undefined, FALLBACK)).toBe(FALLBACK)
+    expect(apiErrorMessage({ response: { data: '' } }, FALLBACK)).toBe(FALLBACK)
+    expect(apiErrorMessage({ response: { data: {} } }, FALLBACK)).toBe(FALLBACK)
+    expect(apiErrorMessage({ response: { data: { count: 3, empty: [] } } }, FALLBACK)).toBe(
+      FALLBACK,
+    )
   })
 })

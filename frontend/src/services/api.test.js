@@ -5,11 +5,11 @@ const interceptors = {
   response: [],
 }
 
-const axiosInstance = {
-  interceptors: {
-    request: { use: (onFulfilled, onRejected) => interceptors.request.push({ onFulfilled, onRejected }) },
-    response: { use: (onFulfilled, onRejected) => interceptors.response.push({ onFulfilled, onRejected }) },
-  },
+const axiosInstance = vi.fn()
+axiosInstance.post = vi.fn()
+axiosInstance.interceptors = {
+  request: { use: (onFulfilled, onRejected) => interceptors.request.push({ onFulfilled, onRejected }) },
+  response: { use: (onFulfilled, onRejected) => interceptors.response.push({ onFulfilled, onRejected }) },
 }
 
 const create = vi.fn(() => axiosInstance)
@@ -31,6 +31,9 @@ describe('api client', () => {
   let api
 
   beforeEach(async () => {
+    localStorage.clear()
+    axiosInstance.mockReset()
+    axiosInstance.post.mockReset()
     api = await loadApi()
   })
 
@@ -98,6 +101,68 @@ describe('api client', () => {
       await expect(onRejected()(error)).rejects.toBe(error)
       expect(localStorage.getItem('access_token')).toBe('still-valid')
       expect(location.href).toBe('/admin')
+    })
+
+    it('refreshes the access token and replays the original request', async () => {
+      const location = { href: '/admin' }
+      vi.stubGlobal('location', location)
+      localStorage.setItem('access_token', 'expired')
+      localStorage.setItem('refresh_token', 'refresh-1')
+      axiosInstance.post.mockResolvedValue({ data: { access: 'fresh', refresh: 'refresh-2' } })
+      axiosInstance.mockResolvedValue({ status: 200, data: [] })
+      const request = { url: '/planes/', headers: {} }
+
+      const result = await onRejected()({ response: { status: 401 }, config: request })
+
+      expect(axiosInstance.post).toHaveBeenCalledWith('/auth/token/refresh/', {
+        refresh: 'refresh-1',
+      })
+      expect(localStorage.getItem('access_token')).toBe('fresh')
+      expect(localStorage.getItem('refresh_token')).toBe('refresh-2')
+      expect(axiosInstance).toHaveBeenCalledWith(request)
+      expect(result).toEqual({ status: 200, data: [] })
+      expect(location.href).toBe('/admin')
+    })
+
+    it('signs out when the refresh call also fails', async () => {
+      const location = { href: '/admin' }
+      vi.stubGlobal('location', location)
+      localStorage.setItem('access_token', 'expired')
+      localStorage.setItem('refresh_token', 'stale')
+      const refreshError = new Error('refresh expired')
+      axiosInstance.post.mockRejectedValue(refreshError)
+
+      await expect(
+        onRejected()({ response: { status: 401 }, config: { url: '/planes/' } }),
+      ).rejects.toBe(refreshError)
+      expect(localStorage.getItem('access_token')).toBeNull()
+      expect(localStorage.getItem('refresh_token')).toBeNull()
+      expect(location.href).toBe('/login')
+    })
+
+    it('signs out instead of looping when the retried request fails again', async () => {
+      const location = { href: '/admin' }
+      vi.stubGlobal('location', location)
+      localStorage.setItem('refresh_token', 'refresh-1')
+      const error = {
+        response: { status: 401 },
+        config: { url: '/planes/', retriedAfterRefresh: true },
+      }
+
+      await expect(onRejected()(error)).rejects.toBe(error)
+      expect(axiosInstance.post).not.toHaveBeenCalled()
+      expect(location.href).toBe('/login')
+    })
+
+    it('signs out when the refresh endpoint itself returns 401', async () => {
+      const location = { href: '/admin' }
+      vi.stubGlobal('location', location)
+      localStorage.setItem('refresh_token', 'refresh-1')
+      const error = { response: { status: 401 }, config: { url: '/auth/token/refresh/' } }
+
+      await expect(onRejected()(error)).rejects.toBe(error)
+      expect(axiosInstance.post).not.toHaveBeenCalled()
+      expect(location.href).toBe('/login')
     })
 
     it('rejects network errors without a response object', async () => {

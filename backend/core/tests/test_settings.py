@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.test import SimpleTestCase
 
@@ -59,6 +61,16 @@ class RestFrameworkSettingsTests(SimpleTestCase):
     def test_rest_auth_uses_jwt_without_httponly_cookies(self):
         self.assertTrue(settings.REST_AUTH['USE_JWT'])
         self.assertFalse(settings.REST_AUTH['JWT_AUTH_HTTPONLY'])
+
+    def test_access_tokens_outlive_a_backoffice_session(self):
+        """The SimpleJWT default of 5 minutes logs admins out mid-form."""
+        self.assertGreaterEqual(
+            settings.SIMPLE_JWT['ACCESS_TOKEN_LIFETIME'], timedelta(hours=1)
+        )
+        self.assertGreater(
+            settings.SIMPLE_JWT['REFRESH_TOKEN_LIFETIME'],
+            settings.SIMPLE_JWT['ACCESS_TOKEN_LIFETIME'],
+        )
 
 
 class AccountSettingsTests(SimpleTestCase):

@@ -24,7 +24,7 @@ function LoginPage() {
   const mutation = useMutation({
     mutationFn: login,
     onSuccess: (data) => {
-      setToken(data.access)
+      setToken(data.access, data.refresh)
       navigate('/admin/planes')
     },
   })

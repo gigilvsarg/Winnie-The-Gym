@@ -12,6 +12,7 @@ import {
   PageHeader,
   Textarea,
 } from '../../components/ui'
+import { apiErrorMessage } from '../../lib/utils'
 import { createPlan, deletePlan, fetchPlans, updatePlan } from '../../services/admin'
 
 const schema = z.object({
@@ -114,7 +115,10 @@ function PlanForm({ plan, onClose }) {
 
         {mutation.isError && (
           <p role="alert" className="md:col-span-2 text-sm text-red-400">
-            No pudimos guardar el plan. Revisá los datos e intentá de nuevo.
+            {apiErrorMessage(
+              mutation.error,
+              'No pudimos guardar el plan. Revisá los datos e intentá de nuevo.',
+            )}
           </p>
         )}
       </form>
@@ -185,8 +189,10 @@ function PlanesPage() {
       setActionError('')
       invalidate()
     },
-    onError: () =>
-      setActionError('No pudimos borrar el plan: puede tener suscripciones asociadas.'),
+    onError: (error) =>
+      setActionError(
+        apiErrorMessage(error, 'No pudimos borrar el plan: puede tener suscripciones asociadas.'),
+      ),
   })
 
   const activeCount = plans ? plans.filter((plan) => plan.is_active).length : 0

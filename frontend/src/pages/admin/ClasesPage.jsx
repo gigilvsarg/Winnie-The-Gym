@@ -14,6 +14,7 @@ import {
   Select,
   Textarea,
 } from '../../components/ui'
+import { apiErrorMessage } from '../../lib/utils'
 import { createClass, deleteClass, fetchClasses, updateClass } from '../../services/admin'
 
 const WEEKDAYS = [
@@ -141,7 +142,10 @@ function ClassForm({ gymClass, onClose }) {
 
         {mutation.isError && (
           <p role="alert" className="md:col-span-2 text-sm text-red-400">
-            No pudimos guardar la clase. Revisá los datos e intentá de nuevo.
+            {apiErrorMessage(
+              mutation.error,
+              'No pudimos guardar la clase. Revisá los datos e intentá de nuevo.',
+            )}
           </p>
         )}
       </form>
@@ -186,8 +190,10 @@ function ClasesPage() {
       setActionError('')
       queryClient.invalidateQueries({ queryKey: ['classes'] })
     },
-    onError: () =>
-      setActionError('No pudimos borrar la clase: puede tener reservas vigentes.'),
+    onError: (error) =>
+      setActionError(
+        apiErrorMessage(error, 'No pudimos borrar la clase: puede tener reservas vigentes.'),
+      ),
   })
 
   return (

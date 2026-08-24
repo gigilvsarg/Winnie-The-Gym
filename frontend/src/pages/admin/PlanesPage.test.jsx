@@ -175,6 +175,24 @@ describe('<PlanesPage />', () => {
     expect(deletePlan).toHaveBeenCalledWith(1)
   })
 
+  it('shows the message the backend sent when the delete is rejected', async () => {
+    fetchPlans.mockResolvedValue([PREMIUM])
+    deletePlan.mockRejectedValue({
+      response: {
+        status: 400,
+        data: { detail: ['El plan tiene suscripciones asociadas: desactivalo en lugar de borrarlo.'] },
+      },
+    })
+
+    renderWithProviders(<PlanesPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Borrar' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'El plan tiene suscripciones asociadas: desactivalo en lugar de borrarlo.',
+    )
+  })
+
   it('clears the error after a successful delete', async () => {
     fetchPlans.mockResolvedValue([PREMIUM])
     deletePlan.mockRejectedValueOnce(new Error('400')).mockResolvedValueOnce(null)

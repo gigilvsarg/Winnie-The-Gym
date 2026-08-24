@@ -187,6 +187,27 @@ describe('<ClasesPage />', () => {
     expect(deleteClass).toHaveBeenCalledWith(1)
   })
 
+  it('shows the capacity message the backend sent', async () => {
+    fetchClasses.mockResolvedValue([FUNCIONAL])
+    updateClass.mockRejectedValue({
+      response: {
+        status: 400,
+        data: { max_capacity: ['Ya hay 3 reservas para la próxima clase: el cupo no puede ser menor.'] },
+      },
+    })
+
+    renderWithProviders(<ClasesPage />)
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Editar' }))
+    await userEvent.clear(screen.getByLabelText('Cupo máximo'))
+    await userEvent.type(screen.getByLabelText('Cupo máximo'), '2')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Ya hay 3 reservas para la próxima clase: el cupo no puede ser menor.',
+    )
+  })
+
   it('deletes a class without reservations', async () => {
     fetchClasses.mockResolvedValue([FUNCIONAL])
     deleteClass.mockResolvedValue(undefined)
